@@ -1,0 +1,98 @@
+FitQuest/
+│
+├─ index.html
+├─ manifest.json
+├─ sw.js
+└─ icon.png
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>FitQuest</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4CAF50">
+<style>
+  body { font-family: Arial; max-width: 500px; margin: auto; }
+  .button { padding: 10px; margin: 5px; cursor: pointer; }
+  #log { margin-top: 20px; }
+</style>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(() => {
+    console.log('Service Worker зарегистрирован');
+  });
+}
+</script>
+</head>
+<body>
+
+<h1>FitQuest</h1>
+<div id="profile">
+  <p>Имя: <span id="name">Александр</span></p>
+  <p>Уровень: <span id="level">1</span></p>
+  <p>XP: <span id="xp">0</span></p>
+  <p>Сила: <span id="strength">5</span>, Выносливость: <span id="stamina">5</span></p>
+</div>
+
+<h3>Добавить тренировку</h3>
+<select id="type">
+  <option value="Силовая">Силовая</option>
+  <option value="Кардио">Кардио</option>
+  <option value="Йога">Йога</option>
+</select>
+<input type="number" id="duration" placeholder="Длительность (мин)" />
+<input type="number" id="intensity" placeholder="Интенсивность 1-10" />
+<button class="button" onclick="addWorkout()">Добавить</button>
+
+<div id="log"></div>
+
+<script>
+let profile = { level: 1, xp: 0, strength: 5, stamina: 5 };
+
+function addWorkout() {
+  let type = document.getElementById('type').value;
+  let duration = parseInt(document.getElementById('duration').value);
+  let intensity = parseInt(document.getElementById('intensity').value);
+
+  if (!duration || !intensity) { alert("Введите все поля!"); return; }
+
+  let xpGained = duration * intensity;
+  profile.xp += xpGained;
+
+  while (profile.xp >= 100) {
+    profile.xp -= 100;
+    profile.level++;
+    profile.strength += 1;
+    profile.stamina += 1;
+    alert("Поздравляем! Уровень повышен!");
+  }
+
+  document.getElementById('level').innerText = profile.level;
+  document.getElementById('xp').innerText = profile.xp;
+  document.getElementById('strength').innerText = profile.strength;
+  document.getElementById('stamina').innerText = profile.stamina;
+
+  document.getElementById('log').innerHTML += `<p>Тренировка: ${type}, ${duration} мин, интенсивность ${intensity}, XP +${xpGained}</p>`;
+}
+</script>
+
+</body>
+</html>
+{
+  "name": "FitQuest",
+  "short_name": "FitQuest",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4CAF50",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
+self.addEventListener('install', e => { e.waitUntil(self.skipWaiting()); });
+self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('fetch', () => {});
